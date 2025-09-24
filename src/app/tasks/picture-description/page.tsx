@@ -14,12 +14,11 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
-import type { PictureTaskImage } from '@/contexts/assessment-context';
+import { cn } from '@/lib/utils';
 
 export default function PictureDescriptionPage() {
   const [isTaskComplete, setIsTaskComplete] = useState(false);
   const [isPending, startTransition] = useState(false);
-  const [isImageLoading, startImageLoading] = useState(true);
   const { setPictureTaskResult, userName, language, pictureTaskImage, setPictureTaskImage } = useContext(AssessmentContext);
   const { toast } = useToast();
   const router = useRouter();
@@ -31,7 +30,6 @@ export default function PictureDescriptionPage() {
   }, [userName, router]);
 
   const loadImage = async () => {
-    startImageLoading(true);
     const result = await getTestImage();
     if (result.success && result.data) {
       setPictureTaskImage({
@@ -46,7 +44,6 @@ export default function PictureDescriptionPage() {
         description: 'Could not load a test image. Please try again.',
       });
     }
-    startImageLoading(false);
   }
 
   useEffect(() => {
@@ -127,8 +124,8 @@ export default function PictureDescriptionPage() {
                 <p className="font-medium flex items-center gap-2">Loading image...</p>
               </div>
             )}
-             <Button variant="outline" size="icon" className="absolute top-2 right-2 bg-background/70" onClick={() => loadImage()} disabled={isImageLoading}>
-                <RefreshCw className={cn("h-4 w-4", isImageLoading && "animate-spin")} />
+             <Button variant="outline" size="icon" className="absolute top-2 right-2 bg-background/70" onClick={() => loadImage()} disabled={isPending}>
+                <RefreshCw className={cn("h-4 w-4", isPending && "animate-spin")} />
                 <span className="sr-only">Load New Image</span>
              </Button>
           </div>
