@@ -14,13 +14,12 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PictureDescriptionPage() {
   const [isTaskComplete, setIsTaskComplete] = useState(false);
   const [isPending, setIsPending] = useState(false);
-  const { setPictureTaskResult, userName, language } = useContext(AssessmentContext);
-  const [image, setImage] = useState<PictureTaskImage | null>(null);
-  const [isLoadingImage, setIsLoadingImage] = useState(true);
+  const { setPictureTaskResult, userName, language, pictureTaskImage, setPictureTaskImage } = useContext(AssessmentContext);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -32,23 +31,22 @@ export default function PictureDescriptionPage() {
 
   useEffect(() => {
     const loadImage = async () => {
-      setIsLoadingImage(true);
-      const result = await getTestImage();
-      if (result.success && result.data) {
-        setImage(result.data);
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Image Loading Failed',
-          description: 'Could not load a test image. Please try again.',
-        });
+      if (!pictureTaskImage) {
+        const result = await getTestImage();
+        if (result.success && result.data) {
+          setPictureTaskImage(result.data);
+        } else {
+          toast({
+            variant: 'destructive',
+            title: 'Image Loading Failed',
+            description: 'Could not load a test image. Please try again.',
+          });
+        }
       }
-      setIsLoadingImage(false);
     };
 
     loadImage();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pictureTaskImage, setPictureTaskImage, toast]);
 
   const handleRecordingComplete = async (audioDataUri: string) => {
     setIsPending(true);
@@ -95,7 +93,7 @@ export default function PictureDescriptionPage() {
                 </AlertDescription>
               </Alert>
             ) : (
-              <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending || isLoadingImage} />
+              <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending || !pictureTaskImage} />
             )}
              <Button asChild size="lg" className="w-full max-w-md" disabled={!isTaskComplete}>
                 <Link href="/tasks/verbal-fluency">
@@ -105,21 +103,21 @@ export default function PictureDescriptionPage() {
           </div>
           
           <div className="rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted relative">
-            {isLoadingImage || !image ? (
-                <div className="flex items-center gap-2 text-muted-foreground">
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    <span>Fetching image...</span>
-                </div>
+            {!pictureTaskImage ? (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                <span>Fetching image...</span>
+              </div>
             ) : (
-                <Image
-                  src={image.imageUrl}
-                  alt={image.alt}
-                  data-ai-hint={image.imageHint}
-                  width={800}
-                  height={600}
-                  className="object-cover w-full h-full"
-                  priority
-                />
+              <Image
+                src={pictureTaskImage.imageUrl}
+                alt={pictureTaskImage.alt}
+                data-ai-hint={pictureTaskImage.imageHint}
+                width={800}
+                height={600}
+                className="object-cover w-full h-full"
+                priority
+              />
             )}
           </div>
         </div>
