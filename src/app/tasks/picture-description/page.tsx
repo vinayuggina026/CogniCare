@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useState, useEffect } from 'react';
+import { useContext, useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,27 +15,26 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-import type { ImagePlaceholder } from '@/lib/placeholder-images';
+import { localImages, type LocalImage } from '@/lib/local-images';
 
 export default function PictureDescriptionPage() {
   const [isTaskComplete, setIsTaskComplete] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const { setPictureTaskResult, userName, language } = useContext(AssessmentContext);
-  const [pictureTaskImage, setPictureTaskImage] = useState<ImagePlaceholder | null>(null);
   const { toast } = useToast();
   const router = useRouter();
+
+  // Use useMemo to select a random image only once per component mount
+  const pictureTaskImage = useMemo(() => {
+    const randomIndex = Math.floor(Math.random() * localImages.length);
+    return localImages[randomIndex];
+  }, []);
 
   useEffect(() => {
     if (!userName) {
       router.push('/');
     }
   }, [userName, router]);
-
-  useEffect(() => {
-    const randomIndex = Math.floor(Math.random() * PlaceHolderImages.length);
-    setPictureTaskImage(PlaceHolderImages[randomIndex]);
-  }, []);
 
   const handleRecordingComplete = async (audioDataUri: string) => {
     setIsPending(true);
@@ -96,12 +95,12 @@ export default function PictureDescriptionPage() {
                <Skeleton className="w-full h-full" />
             ) : (
               <Image
-                src={pictureTaskImage.imageUrl}
+                src={pictureTaskImage.src}
                 alt={pictureTaskImage.description}
-                data-ai-hint={pictureTaskImage.imageHint}
                 fill
                 className="object-cover"
                 priority
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               />
             )}
           </div>
