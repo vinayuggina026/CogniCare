@@ -34,7 +34,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <SidebarHeader className="p-4">
           <Link href="/" className="flex items-center gap-2">
             <AppLogo className="w-8 h-8 text-primary" />
-            <span className="font-bold text-lg font-headline">CogniAssist</span>
+            <span className="font-bold text-lg font-headline">CogniCare</span>
           </Link>
         </SidebarHeader>
         <SidebarContent>

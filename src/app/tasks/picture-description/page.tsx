@@ -1,15 +1,14 @@
 'use client';
 
-import { useContext, useState, useEffect } from 'react';
+import { useContext, useState, useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle, Loader2, Sparkles } from 'lucide-react';
 
-import { analyzeAndTranscribeSpeech } from './actions';
+import { analyzeAndTranscribeSpeech, getTestImage } from './actions';
 import { AssessmentContext } from '@/contexts/assessment-context';
 import AudioRecorder from '@/components/audio-recorder';
-import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -18,9 +17,10 @@ import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/componen
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PictureDescriptionPage() {
-  const [isComplete, setIsComplete] = useState(false);
-  const [isPending, startTransition] = useState(false);
-  const [image, setImage] = useState<ImagePlaceholder | null>(null);
+  const [isTaskComplete, setIsTaskComplete] = useState(false);
+  const [isTranscriptionPending, startTranscriptionTransition] = useTransition();
+  const [isImageLoading, startImageLoadingTransition] = useTransition();
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const { setPictureTaskResult, userName, language } = useContext(AssessmentContext);
   const { toast } = useToast();
   const router = useRouter();
@@ -31,35 +31,50 @@ export default function PictureDescriptionPage() {
     }
   }, [userName, router]);
 
+  const loadImage = () => {
+    startImageLoadingTransition(async () => {
+      const result = await getTestImage();
+      if (result.success && result.data) {
+        setImageUrl(result.data.imageUrl);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Image Generation Failed',
+          description: 'Could not generate a test image. Please try again.',
+        });
+      }
+    });
+  }
+
   useEffect(() => {
-    // Select a random image on the client side to avoid hydration mismatch
-    const randomIndex = Math.floor(Math.random() * PlaceHolderImages.length);
-    setImage(PlaceHolderImages[randomIndex]);
+    loadImage();
   }, []);
 
   const handleRecordingComplete = async (audioDataUri: string) => {
-    startTransition(true);
-    const result = await analyzeAndTranscribeSpeech({ audioDataUri, languageCode: language });
-    if (result.success && result.data) {
-      setPictureTaskResult(result.data);
-      setIsComplete(true);
-      toast({
-        title: 'Task Complete',
-        description: 'Your description has been analyzed successfully.',
-      });
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Analysis Failed',
-        description: result.error || 'An unknown error occurred.',
-      });
-    }
-    startTransition(false);
+    startTranscriptionTransition(async () => {
+      const result = await analyzeAndTranscribeSpeech({ audioDataUri, languageCode: language });
+      if (result.success && result.data) {
+        setPictureTaskResult(result.data);
+        setIsTaskComplete(true);
+        toast({
+          title: 'Task Complete',
+          description: 'Your description has been analyzed successfully.',
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Analysis Failed',
+          description: result.error || 'An unknown error occurred.',
+        });
+      }
+    });
   };
 
   if (!userName) {
     return <DashboardLayout><div className="p-8">Loading...</div></DashboardLayout>;
   }
+  
+  const isPending = isTranscriptionPending || isImageLoading;
 
   return (
     <DashboardLayout>
@@ -73,7 +88,7 @@ export default function PictureDescriptionPage() {
 
         <div className="grid gap-8 md:grid-cols-2">
           <div className="flex flex-col items-center justify-center gap-6">
-            {isComplete ? (
+            {isTaskComplete ? (
               <Alert className="border-green-500 text-green-700 bg-green-50">
                 <CheckCircle className="h-4 w-4 !text-green-700" />
                 <AlertTitle className="text-green-800">Task Completed!</AlertTitle>
@@ -82,28 +97,30 @@ export default function PictureDescriptionPage() {
                 </AlertDescription>
               </Alert>
             ) : (
-              <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending} />
+              <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending || !imageUrl} />
             )}
-             <Button asChild size="lg" className="w-full max-w-md" disabled={!isComplete}>
+             <Button asChild size="lg" className="w-full max-w-md" disabled={!isTaskComplete}>
                 <Link href="/tasks/verbal-fluency">
                   Next Task <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
           </div>
           
-          <div className="rounded-lg overflow-hidden border shadow-lg aspect-video">
-            {image ? (
+          <div className="rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted">
+            {imageUrl ? (
               <Image
-                src={image.imageUrl}
-                alt={image.description}
+                src={imageUrl}
+                alt="AI generated image for cognitive test"
                 width={800}
                 height={600}
                 className="object-cover w-full h-full"
-                data-ai-hint={image.imageHint}
                 priority
               />
             ) : (
-              <Skeleton className="w-full h-full" />
+              <div className="flex flex-col items-center gap-4 text-muted-foreground">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="font-medium flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" />Generating unique image...</p>
+              </div>
             )}
           </div>
         </div>

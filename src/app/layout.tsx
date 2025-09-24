@@ -5,7 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { AssessmentProvider } from '@/contexts/assessment-context';
 
 export const metadata: Metadata = {
-  title: 'CogniAssist',
+  title: 'CogniCare',
   description: 'An AI-powered tool for early dementia detection.',
 };
 

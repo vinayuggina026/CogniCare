@@ -32,7 +32,7 @@ export default function Home() {
     <DashboardLayout>
       <div className="flex-1 space-y-4 p-4 sm:p-8 pt-6">
         <PageHeader>
-          <PageHeaderHeading>Welcome to CogniAssist</PageHeaderHeading>
+          <PageHeaderHeading>Welcome to CogniCare</PageHeaderHeading>
           <PageHeaderDescription>
             Your partner in early cognitive health assessment. Please enter the participant's name to begin.
           </PageHeaderDescription>

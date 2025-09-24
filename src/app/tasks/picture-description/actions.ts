@@ -2,6 +2,7 @@
 
 import { transcribeUserSpeech } from '@/ai/flows/transcribe-user-speech';
 import { analyzeSpeechForCognitiveDecline } from '@/ai/flows/analyze-speech-for-cognitive-decline';
+import { generateImage } from '@/ai/flows/generate-image-flow';
 
 interface ActionInput {
   audioDataUri: string;
@@ -34,4 +35,17 @@ export async function analyzeAndTranscribeSpeech(input: ActionInput) {
     console.error('Error in analyzeAndTranscribeSpeech:', error);
     return { success: false, error: 'An unexpected error occurred during analysis.' };
   }
+}
+
+
+export async function getTestImage() {
+    try {
+        const result = await generateImage({
+            prompt: 'A detailed and complex scene with multiple characters and objects, suitable for a cognitive memory test. The style should be a clear, realistic illustration. For example, a family in a kitchen, a scene at a park, or children playing.'
+        });
+        return { success: true, data: result };
+    } catch (error) {
+        console.error('Error generating image:', error);
+        return { success: false, error: 'Failed to generate image.' };
+    }
 }
