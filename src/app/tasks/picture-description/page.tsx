@@ -1,10 +1,10 @@
 'use client';
 
-import { useContext, useState, useEffect, useTransition } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle, Loader2, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle, Loader2, Sparkles, RefreshCw } from 'lucide-react';
 
 import { analyzeAndTranscribeSpeech, getTestImage } from './actions';
 import { AssessmentContext } from '@/contexts/assessment-context';
@@ -14,11 +14,12 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
+import type { PictureTaskImage } from '@/contexts/assessment-context';
 
 export default function PictureDescriptionPage() {
   const [isTaskComplete, setIsTaskComplete] = useState(false);
-  const [isTranscriptionPending, startTranscriptionTransition] = useTransition();
-  const [isImageLoading, startImageLoadingTransition] = useTransition();
+  const [isPending, startTransition] = useState(false);
+  const [isImageLoading, startImageLoading] = useState(true);
   const { setPictureTaskResult, userName, language, pictureTaskImage, setPictureTaskImage } = useContext(AssessmentContext);
   const { toast } = useToast();
   const router = useRouter();
@@ -29,58 +30,56 @@ export default function PictureDescriptionPage() {
     }
   }, [userName, router]);
 
-  const loadImage = () => {
-    startImageLoadingTransition(async () => {
-      const result = await getTestImage();
-      if (result.success && result.data) {
-        setPictureTaskImage({
-            imageUrl: result.data.imageUrl,
-            alt: result.data.alt,
-            imageHint: result.data.imageHint,
-        });
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Image Loading Failed',
-          description: 'Could not load a test image. Please try again.',
-        });
-      }
-    });
+  const loadImage = async () => {
+    startImageLoading(true);
+    const result = await getTestImage();
+    if (result.success && result.data) {
+      setPictureTaskImage({
+          imageUrl: result.data.imageUrl,
+          alt: result.data.alt,
+          imageHint: result.data.imageHint,
+      });
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Image Loading Failed',
+        description: 'Could not load a test image. Please try again.',
+      });
+    }
+    startImageLoading(false);
   }
 
   useEffect(() => {
-    // Clear the previous image when the page is loaded
+    // Clear the previous image when the page is loaded and load a new one.
     setPictureTaskImage(null);
     loadImage();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleRecordingComplete = async (audioDataUri: string) => {
-    startTranscriptionTransition(async () => {
-      const result = await analyzeAndTranscribeSpeech({ audioDataUri, languageCode: language });
-      if (result.success && result.data) {
-        setPictureTaskResult(result.data);
-        setIsTaskComplete(true);
-        toast({
-          title: 'Task Complete',
-          description: 'Your description has been analyzed successfully.',
-        });
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Analysis Failed',
-          description: result.error || 'An unknown error occurred.',
-        });
-      }
-    });
+    startTransition(true);
+    const result = await analyzeAndTranscribeSpeech({ audioDataUri, languageCode: language });
+    if (result.success && result.data) {
+      setPictureTaskResult(result.data);
+      setIsTaskComplete(true);
+      toast({
+        title: 'Task Complete',
+        description: 'Your description has been analyzed successfully.',
+      });
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Analysis Failed',
+        description: result.error || 'An unknown error occurred.',
+      });
+    }
+    startTransition(false);
   };
 
   if (!userName) {
     return <DashboardLayout><div className="p-8">Loading...</div ></DashboardLayout>;
   }
   
-  const isPending = isTranscriptionPending || isImageLoading;
-
   return (
     <DashboardLayout>
       <div className="flex-1 space-y-6 p-4 sm:p-8 pt-6">
@@ -111,7 +110,7 @@ export default function PictureDescriptionPage() {
               </Button>
           </div>
           
-          <div className="rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted">
+          <div className="rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted relative">
             {pictureTaskImage ? (
               <Image
                 src={pictureTaskImage.imageUrl}
@@ -125,9 +124,13 @@ export default function PictureDescriptionPage() {
             ) : (
               <div className="flex flex-col items-center gap-4 text-muted-foreground">
                 <Loader2 className="h-8 w-8 animate-spin" />
-                <p className="font-medium flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" />Generating unique image...</p>
+                <p className="font-medium flex items-center gap-2">Loading image...</p>
               </div>
             )}
+             <Button variant="outline" size="icon" className="absolute top-2 right-2 bg-background/70" onClick={() => loadImage()} disabled={isImageLoading}>
+                <RefreshCw className={cn("h-4 w-4", isImageLoading && "animate-spin")} />
+                <span className="sr-only">Load New Image</span>
+             </Button>
           </div>
         </div>
       </div>
