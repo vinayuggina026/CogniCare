@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
-import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PictureDescriptionPage() {
   const [isTaskComplete, setIsTaskComplete] = useState(false);
@@ -39,8 +38,8 @@ export default function PictureDescriptionPage() {
       } else {
         toast({
           variant: 'destructive',
-          title: 'Image Generation Failed',
-          description: 'Could not generate a test image. Please try again.',
+          title: 'Image Loading Failed',
+          description: 'Could not load a test image. Please try again.',
         });
       }
     });
@@ -48,6 +47,7 @@ export default function PictureDescriptionPage() {
 
   useEffect(() => {
     loadImage();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleRecordingComplete = async (audioDataUri: string) => {

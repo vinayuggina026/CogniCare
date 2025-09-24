@@ -3,6 +3,7 @@
 import { transcribeUserSpeech } from '@/ai/flows/transcribe-user-speech';
 import { analyzeSpeechForCognitiveDecline } from '@/ai/flows/analyze-speech-for-cognitive-decline';
 import { generateImage } from '@/ai/flows/generate-image-flow';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 interface ActionInput {
   audioDataUri: string;
@@ -49,10 +50,18 @@ export async function getTestImage() {
             }
         } catch (error) {
             console.error(`Attempt ${i+1} to generate image failed:`, error);
-            if (i === 2) { // Last attempt
-                return { success: false, error: 'Failed to generate image after multiple attempts.' };
-            }
         }
     }
-    return { success: false, error: 'Failed to generate image.' };
+    
+    // Fallback to a random placeholder image if generation fails
+    console.log('AI image generation failed after multiple attempts. Using a placeholder image.');
+    const randomIndex = Math.floor(Math.random() * PlaceHolderImages.length);
+    const fallbackImage = PlaceHolderImages[randomIndex];
+    
+    return { 
+        success: true, 
+        data: { 
+            imageUrl: fallbackImage.imageUrl 
+        } 
+    };
 }
