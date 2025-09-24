@@ -4,9 +4,9 @@ import { useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle, Loader2 } from 'lucide-react';
+import { ArrowRight, CheckCircle } from 'lucide-react';
 
-import { analyzeAndTranscribeSpeech, getTestImage } from './actions';
+import { getTestImage } from './actions';
 import { AssessmentContext, type PictureTaskImage } from '@/contexts/assessment-context';
 import AudioRecorder from '@/components/audio-recorder';
 import { useToast } from '@/hooks/use-toast';
@@ -20,6 +20,7 @@ export default function PictureDescriptionPage() {
   const [isTaskComplete, setIsTaskComplete] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const { setPictureTaskResult, userName, language, pictureTaskImage, setPictureTaskImage } = useContext(AssessmentContext);
+  const [isLoadingImage, setIsLoadingImage] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -31,22 +32,34 @@ export default function PictureDescriptionPage() {
 
   useEffect(() => {
     const loadImage = async () => {
-      if (!pictureTaskImage) {
-        const result = await getTestImage();
-        if (result.success && result.data) {
-          setPictureTaskImage(result.data);
-        } else {
-          toast({
-            variant: 'destructive',
-            title: 'Image Loading Failed',
-            description: 'Could not load a test image. Please try again.',
-          });
-        }
+      setIsLoadingImage(true);
+      const result = await getTestImage();
+      if (result.success && result.data) {
+        setPictureTaskImage(result.data);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Image Loading Failed',
+          description: 'Could not load a test image. Please try again.',
+        });
       }
+      setIsLoadingImage(false);
     };
+    
+    // Only load a new image if one isn't already set in the context
+    // This prevents the image changing on re-renders but allows a new one on a fresh task attempt
+    if (!pictureTaskImage) {
+        loadImage();
+    } else {
+        setIsLoadingImage(false);
+    }
+    
+    // Clear image when component unmounts to ensure a new one is loaded next time
+    return () => {
+        setPictureTaskImage(null);
+    }
 
-    loadImage();
-  }, [pictureTaskImage, setPictureTaskImage, toast]);
+  }, [setPictureTaskImage, toast]);
 
   const handleRecordingComplete = async (audioDataUri: string) => {
     setIsPending(true);
@@ -93,7 +106,7 @@ export default function PictureDescriptionPage() {
                 </AlertDescription>
               </Alert>
             ) : (
-              <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending || !pictureTaskImage} />
+              <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending || isLoadingImage || !pictureTaskImage} />
             )}
              <Button asChild size="lg" className="w-full max-w-md" disabled={!isTaskComplete}>
                 <Link href="/tasks/verbal-fluency">
@@ -103,19 +116,15 @@ export default function PictureDescriptionPage() {
           </div>
           
           <div className="rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted relative">
-            {!pictureTaskImage ? (
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Loader2 className="h-5 w-5 animate-spin" />
-                <span>Fetching image...</span>
-              </div>
+            {isLoadingImage || !pictureTaskImage ? (
+               <Skeleton className="w-full h-full" />
             ) : (
               <Image
                 src={pictureTaskImage.imageUrl}
                 alt={pictureTaskImage.alt}
                 data-ai-hint={pictureTaskImage.imageHint}
-                width={800}
-                height={600}
-                className="object-cover w-full h-full"
+                fill
+                className="object-cover"
                 priority
               />
             )}
