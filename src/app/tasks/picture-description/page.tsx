@@ -49,6 +49,8 @@ export default function PictureDescriptionPage() {
   }
 
   useEffect(() => {
+    // Clear the previous image when the page is loaded
+    setPictureTaskImage(null);
     loadImage();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
