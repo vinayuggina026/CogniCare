@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/transcribe-user-speech.ts';
+import '@/ai/flows/classify-dementia-risk.ts';
+import '@/ai/flows/analyze-speech-for-cognitive-decline.ts';
