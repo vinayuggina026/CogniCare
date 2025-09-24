@@ -4,7 +4,7 @@ import { useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle, Loader2 } from 'lucide-react';
 
 import { analyzeAndTranscribeSpeech, getTestImage } from './actions';
 import { AssessmentContext, type PictureTaskImage } from '@/contexts/assessment-context';
@@ -14,11 +14,10 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
-import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PictureDescriptionPage() {
   const [isTaskComplete, setIsTaskComplete] = useState(false);
-  const [isPending, startTransition] = useState(false);
+  const [isPending, setIsPending] = useState(false);
   const { setPictureTaskResult, userName, language } = useContext(AssessmentContext);
   const [image, setImage] = useState<PictureTaskImage | null>(null);
   const [isLoadingImage, setIsLoadingImage] = useState(true);
@@ -48,11 +47,11 @@ export default function PictureDescriptionPage() {
     };
 
     loadImage();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleRecordingComplete = async (audioDataUri: string) => {
-    startTransition(true);
+    setIsPending(true);
     const result = await analyzeAndTranscribeSpeech({ audioDataUri, languageCode: language });
     if (result.success && result.data) {
       setPictureTaskResult(result.data);
@@ -68,7 +67,7 @@ export default function PictureDescriptionPage() {
         description: result.error || 'An unknown error occurred.',
       });
     }
-    startTransition(false);
+    setIsPending(false);
   };
 
   if (!userName) {
@@ -106,10 +105,12 @@ export default function PictureDescriptionPage() {
           </div>
           
           <div className="rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted relative">
-            {isLoadingImage ? (
-              <Skeleton className="w-full h-full" />
+            {isLoadingImage || !image ? (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <span>Fetching image...</span>
+                </div>
             ) : (
-              image && (
                 <Image
                   src={image.imageUrl}
                   alt={image.alt}
@@ -119,7 +120,6 @@ export default function PictureDescriptionPage() {
                   className="object-cover w-full h-full"
                   priority
                 />
-              )
             )}
           </div>
         </div>
