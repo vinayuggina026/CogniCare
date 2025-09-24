@@ -12,9 +12,10 @@ type Status = 'idle' | 'permission_denied' | 'recording' | 'processing' | 'finis
 interface AudioRecorderProps {
   onRecordingComplete: (audioDataUri: string) => Promise<void>;
   recordingTimeLimit?: number;
+  disabled?: boolean;
 }
 
-const AudioRecorder: FC<AudioRecorderProps> = ({ onRecordingComplete, recordingTimeLimit }) => {
+const AudioRecorder: FC<AudioRecorderProps> = ({ onRecordingComplete, recordingTimeLimit, disabled = false }) => {
   const [status, setStatus] = useState<Status>('idle');
   const [timeLeft, setTimeLeft] = useState(recordingTimeLimit || 0);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -85,7 +86,7 @@ const AudioRecorder: FC<AudioRecorderProps> = ({ onRecordingComplete, recordingT
     }
   };
 
-  const isRecordingDisabled = status === 'permission_denied' || status === 'processing' || status === 'finished';
+  const isRecordingDisabled = status === 'permission_denied' || status === 'processing' || status === 'finished' || disabled;
 
   return (
     <Card className="w-full max-w-md mx-auto shadow-md">

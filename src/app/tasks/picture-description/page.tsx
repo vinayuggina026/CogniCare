@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useState, useTransition, useEffect } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -9,16 +9,18 @@ import { ArrowRight, CheckCircle } from 'lucide-react';
 import { analyzeAndTranscribeSpeech } from './actions';
 import { AssessmentContext } from '@/contexts/assessment-context';
 import AudioRecorder from '@/components/audio-recorder';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PictureDescriptionPage() {
   const [isComplete, setIsComplete] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useState(false);
+  const [image, setImage] = useState<ImagePlaceholder | null>(null);
   const { setPictureTaskResult, userName, language } = useContext(AssessmentContext);
   const { toast } = useToast();
   const router = useRouter();
@@ -29,26 +31,30 @@ export default function PictureDescriptionPage() {
     }
   }, [userName, router]);
 
-  const image = PlaceHolderImages.find(img => img.id === 'cookie-jar');
+  useEffect(() => {
+    // Select a random image on the client side to avoid hydration mismatch
+    const randomIndex = Math.floor(Math.random() * PlaceHolderImages.length);
+    setImage(PlaceHolderImages[randomIndex]);
+  }, []);
 
   const handleRecordingComplete = async (audioDataUri: string) => {
-    startTransition(async () => {
-      const result = await analyzeAndTranscribeSpeech({ audioDataUri, languageCode: language });
-      if (result.success && result.data) {
-        setPictureTaskResult(result.data);
-        setIsComplete(true);
-        toast({
-          title: 'Task Complete',
-          description: 'Your description has been analyzed successfully.',
-        });
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Analysis Failed',
-          description: result.error || 'An unknown error occurred.',
-        });
-      }
-    });
+    startTransition(true);
+    const result = await analyzeAndTranscribeSpeech({ audioDataUri, languageCode: language });
+    if (result.success && result.data) {
+      setPictureTaskResult(result.data);
+      setIsComplete(true);
+      toast({
+        title: 'Task Complete',
+        description: 'Your description has been analyzed successfully.',
+      });
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Analysis Failed',
+        description: result.error || 'An unknown error occurred.',
+      });
+    }
+    startTransition(false);
   };
 
   if (!userName) {
@@ -76,7 +82,7 @@ export default function PictureDescriptionPage() {
                 </AlertDescription>
               </Alert>
             ) : (
-              <AudioRecorder onRecordingComplete={handleRecordingComplete} />
+              <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending} />
             )}
              <Button asChild size="lg" className="w-full max-w-md" disabled={!isComplete}>
                 <Link href="/tasks/verbal-fluency">
@@ -86,7 +92,7 @@ export default function PictureDescriptionPage() {
           </div>
           
           <div className="rounded-lg overflow-hidden border shadow-lg aspect-video">
-            {image && (
+            {image ? (
               <Image
                 src={image.imageUrl}
                 alt={image.description}
@@ -96,6 +102,8 @@ export default function PictureDescriptionPage() {
                 data-ai-hint={image.imageHint}
                 priority
               />
+            ) : (
+              <Skeleton className="w-full h-full" />
             )}
           </div>
         </div>
