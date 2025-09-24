@@ -30,9 +30,6 @@ export default function PictureDescriptionPage() {
   }, [userName, router]);
 
   const loadImage = () => {
-    // Prevent re-fetching if image is already loaded
-    if (pictureTaskImage) return;
-
     startImageLoadingTransition(async () => {
       const result = await getTestImage();
       if (result.success && result.data) {
