@@ -17,36 +17,6 @@
       "description": "A cozy living room with a family interacting. A father is reading a book to his daughter on the sofa, while a son plays with toy blocks on the floor. A cat is sleeping on the arm of the chair.",
       "imageUrl": "https://images.unsplash.com/photo-1556742525-01b3c0cfef0c?q=80&w=1280&h=853&fit=crop",
       "imageHint": "family living"
-    },
-    {
-      "id": "beach-day",
-      "description": "A crowded beach scene with people swimming in the ocean, a group playing volleyball, and families relaxing under colorful umbrellas. A ship is visible on the horizon.",
-      "imageUrl": "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?q=80&w=1280&h=853&fit=crop",
-      "imageHint": "beach scene"
-    },
-    {
-      "id": "market-street",
-      "description": "A bustling outdoor market with many stalls. One stall is selling fresh fruit, another is selling flowers. Customers are browsing and talking to vendors.",
-      "imageUrl": "https://images.unsplash.com/photo-1533900298318-6b8da08a523e?q=80&w=1280&h=853&fit=crop",
-      "imageHint": "market street"
-    },
-    {
-      "id": "campsite-forest",
-      "description": "A forest campsite at dusk with a tent, a campfire, and two people sitting in chairs. One person is playing a guitar while the other looks at the stars. A raccoon is peeking from behind a tree.",
-      "imageUrl": "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?q=80&w=1280&h=853&fit=crop",
-      "imageHint": "forest camping"
-    },
-    {
-      "id": "train-station",
-      "description": "A busy train station platform with people waiting for a train. A train is pulling into the station. People are carrying luggage, looking at their phones, and talking to each other.",
-      "imageUrl": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?q=80&w=1280&h=853&fit=crop",
-      "imageHint": "train station"
-    },
-    {
-      "id": "classroom",
-      "description": "A classroom with a teacher at the front pointing to a whiteboard. Students are sitting at their desks, some raising their hands. There are posters and maps on the walls.",
-      "imageUrl": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?q=80&w=1280&h=853&fit=crop",
-      "imageHint": "classroom students"
     }
   ]
 }
