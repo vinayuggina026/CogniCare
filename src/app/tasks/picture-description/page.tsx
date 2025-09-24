@@ -19,10 +19,7 @@ export default function PictureDescriptionPage() {
   const [isTaskComplete, setIsTaskComplete] = useState(false);
   const [isTranscriptionPending, startTranscriptionTransition] = useTransition();
   const [isImageLoading, startImageLoadingTransition] = useTransition();
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [imageAlt, setImageAlt] = useState<string>('');
-  const [imageHint, setImageHint] = useState<string | undefined>(undefined);
-  const { setPictureTaskResult, userName, language } = useContext(AssessmentContext);
+  const { setPictureTaskResult, userName, language, pictureTaskImage, setPictureTaskImage } = useContext(AssessmentContext);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -33,12 +30,17 @@ export default function PictureDescriptionPage() {
   }, [userName, router]);
 
   const loadImage = () => {
+    // Prevent re-fetching if image is already loaded
+    if (pictureTaskImage) return;
+
     startImageLoadingTransition(async () => {
       const result = await getTestImage();
       if (result.success && result.data) {
-        setImageUrl(result.data.imageUrl);
-        setImageAlt(result.data.alt || 'AI generated image for cognitive test');
-        setImageHint(result.data.imageHint);
+        setPictureTaskImage({
+            imageUrl: result.data.imageUrl,
+            alt: result.data.alt,
+            imageHint: result.data.imageHint,
+        });
       } else {
         toast({
           variant: 'destructive',
@@ -101,7 +103,7 @@ export default function PictureDescriptionPage() {
                 </AlertDescription>
               </Alert>
             ) : (
-              <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending || !imageUrl} />
+              <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending || !pictureTaskImage} />
             )}
              <Button asChild size="lg" className="w-full max-w-md" disabled={!isTaskComplete}>
                 <Link href="/tasks/verbal-fluency">
@@ -111,11 +113,11 @@ export default function PictureDescriptionPage() {
           </div>
           
           <div className="rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted">
-            {imageUrl ? (
+            {pictureTaskImage ? (
               <Image
-                src={imageUrl}
-                alt={imageAlt}
-                data-ai-hint={imageHint}
+                src={pictureTaskImage.imageUrl}
+                alt={pictureTaskImage.alt}
+                data-ai-hint={pictureTaskImage.imageHint}
                 width={800}
                 height={600}
                 className="object-cover w-full h-full"
