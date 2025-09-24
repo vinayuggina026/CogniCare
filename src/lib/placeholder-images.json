@@ -3,25 +3,25 @@
     {
       "id": "cookie-jar",
       "description": "A picture of children trying to get cookies from a jar, often used in cognitive tests.",
-      "imageUrl": "https://images.unsplash.com/photo-1615486261079-4452188cacb1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxraXRjaGVuJTIwc2NlbmV8ZW58MHx8fHwxNzU4NjEwNDY5fDA&ixlib=rb-4.1.0&q=80&w=800",
+      "imageUrl": "https://images.unsplash.com/photo-1559620192-032c4bc4674e?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "kitchen scene"
     },
     {
       "id": "park-scene",
       "description": "A vibrant park with people walking and children playing near a fountain.",
-      "imageUrl": "https://images.unsplash.com/photo-1518791841217-8f162f1e1131?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwYXJrJTIwc2NlbmV8ZW58MHx8fHwxNzU4NjEwNDY5fDA&ixlib=rb-4.1.0&q=80&w=800",
+      "imageUrl": "https://images.unsplash.com/photo-1563805090729-1e3c8038f870?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "park scene"
     },
     {
       "id": "forest-animals",
       "description": "A forest scene with several animals like a deer, a squirrel, and birds.",
-      "imageUrl": "https://images.unsplash.com/photo-1474511320723-9a56873867b5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmb3Jlc3QlMjBhbmltYWxzfGVufDB8fHx8MTc1ODYxMDQ2OXww&ixlib=rb-4.1.0&q=80&w=800",
+      "imageUrl": "https://images.unsplash.com/photo-1444464666168-49d633b86797?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "forest animals"
     },
     {
       "id": "cartoon-robots",
       "description": "A colorful cartoon image of friendly robots playing in a futuristic city.",
-      "imageUrl": "https://images.unsplash.com/photo-1581092921539-a0a19c5a1b1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjYXJ0b29uJTIwcm9ib3RzfGVufDB8fHx8MTc1ODYxMDQ2OXww&ixlib=rb-4.1.0&q=80&w=800",
+      "imageUrl": "https://images.unsplash.com/photo-1696253922880-a8313a53327d?q=80&w=1932&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "cartoon robots"
     }
   ]

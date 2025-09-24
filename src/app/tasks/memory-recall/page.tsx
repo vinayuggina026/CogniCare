@@ -3,7 +3,7 @@
 import { useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle, Volume2, Loader2 } from 'lucide-react';
+import { ArrowRight, CheckCircle, Loader2 } from 'lucide-react';
 
 import { analyzeAndTranscribeMemoryRecall } from './actions';
 import { AssessmentContext } from '@/contexts/assessment-context';
@@ -15,8 +15,16 @@ import { Card, CardContent } from '@/components/ui/card';
 import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
 
-const WORDS_TO_RECALL = ["Apple", "Table", "Penny", "Church", "Coffee"];
+const WORD_LIST = ["Apple", "Table", "Penny", "Church", "Coffee", "River", "Carrot", "Doctor", "Moon", "Bottle", "Chair", "Cloud", "Forest", "Hammer", "Jacket"];
+const WORD_COUNT = 5;
 const WORD_DISPLAY_TIME = 2000; // 2 seconds per word
+
+// Function to get a random subset of words
+const getRandomWords = (list: string[], count: number) => {
+  const shuffled = [...list].sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, count);
+};
+
 
 export default function MemoryRecallPage() {
   const [isComplete, setIsComplete] = useState(false);
@@ -27,19 +35,25 @@ export default function MemoryRecallPage() {
 
   const [taskState, setTaskState] = useState<'initial' | 'presenting' | 'recalling' | 'finished'>('initial');
   const [currentWord, setCurrentWord] = useState('');
+  const [wordsToRecall, setWordsToRecall] = useState<string[]>([]);
+
 
   useEffect(() => {
     if (!userName) {
       router.push('/');
     }
   }, [userName, router]);
+  
+  useEffect(() => {
+    setWordsToRecall(getRandomWords(WORD_LIST, WORD_COUNT));
+  }, []);
 
   const startWordPresentation = () => {
     setTaskState('presenting');
     let index = 0;
     const interval = setInterval(() => {
-      if (index < WORDS_TO_RECALL.length) {
-        setCurrentWord(WORDS_TO_RECALL[index]);
+      if (index < wordsToRecall.length) {
+        setCurrentWord(wordsToRecall[index]);
         index++;
       } else {
         clearInterval(interval);
@@ -54,7 +68,7 @@ export default function MemoryRecallPage() {
     const result = await analyzeAndTranscribeMemoryRecall({ 
       audioDataUri, 
       languageCode: language,
-      originalWordList: WORDS_TO_RECALL
+      originalWordList: wordsToRecall
     });
     if (result.success && result.data) {
       setMemoryRecallTaskResult(result.data);
@@ -84,7 +98,9 @@ export default function MemoryRecallPage() {
         return (
           <div className="text-center">
             <p className="mb-6 text-lg">You will be shown a list of words, one at a time. Try to remember them.</p>
-            <Button size="lg" onClick={startWordPresentation}>Start Task</Button>
+            <Button size="lg" onClick={startWordPresentation} disabled={wordsToRecall.length === 0}>
+              {wordsToRecall.length > 0 ? 'Start Task' : <Loader2 className="animate-spin" />}
+            </Button>
           </div>
         );
       case 'presenting':
@@ -106,7 +122,7 @@ export default function MemoryRecallPage() {
         return (
             <div className="flex flex-col items-center gap-6">
                 <p className="text-lg font-semibold">Now, please say the words you remember.</p>
-                <AudioRecorder onRecordingComplete={handleRecordingComplete} />
+                <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending} />
             </div>
         );
       case 'finished':
