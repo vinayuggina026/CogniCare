@@ -78,7 +78,7 @@ export default function PictureDescriptionPage() {
                 src={pictureTaskImage.src}
                 alt={pictureTaskImage.description}
                 fill
-                className="object-contain"
+                className="object-cover"
                 priority
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 50vw"
               />
