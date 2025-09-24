@@ -39,13 +39,20 @@ export async function analyzeAndTranscribeSpeech(input: ActionInput) {
 
 
 export async function getTestImage() {
-    try {
-        const result = await generateImage({
-            prompt: 'A detailed and complex scene with multiple characters and objects, suitable for a cognitive memory test. The style should be a clear, realistic illustration. For example, a family in a kitchen, a scene at a park, or children playing.'
-        });
-        return { success: true, data: result };
-    } catch (error) {
-        console.error('Error generating image:', error);
-        return { success: false, error: 'Failed to generate image.' };
+    for (let i = 0; i < 3; i++) {
+        try {
+            const result = await generateImage({
+                prompt: 'A detailed and complex scene with multiple characters and objects, suitable for a cognitive memory test. The style should be a clear, realistic illustration. For example, a family in a kitchen, a scene at a park, or children playing.'
+            });
+            if (result.imageUrl) {
+              return { success: true, data: result };
+            }
+        } catch (error) {
+            console.error(`Attempt ${i+1} to generate image failed:`, error);
+            if (i === 2) { // Last attempt
+                return { success: false, error: 'Failed to generate image after multiple attempts.' };
+            }
+        }
     }
+    return { success: false, error: 'Failed to generate image.' };
 }
