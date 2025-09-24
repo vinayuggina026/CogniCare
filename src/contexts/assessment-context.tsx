@@ -17,6 +17,8 @@ interface AssessmentContextType {
   setPictureTaskResult: (result: TaskResult) => void;
   verbalFluencyTaskResult: TaskResult;
   setVerbalFluencyTaskResult: (result: TaskResult) => void;
+  memoryRecallTaskResult: TaskResult;
+  setMemoryRecallTaskResult: (result: TaskResult) => void;
   resetAssessment: () => void;
 }
 
@@ -29,6 +31,8 @@ export const AssessmentContext = createContext<AssessmentContextType>({
   setPictureTaskResult: () => {},
   verbalFluencyTaskResult: null,
   setVerbalFluencyTaskResult: () => {},
+  memoryRecallTaskResult: null,
+  setMemoryRecallTaskResult: () => {},
   resetAssessment: () => {},
 });
 
@@ -37,11 +41,13 @@ export const AssessmentProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState('en-US');
   const [pictureTaskResult, setPictureTaskResult] = useState<TaskResult>(null);
   const [verbalFluencyTaskResult, setVerbalFluencyTaskResult] = useState<TaskResult>(null);
+  const [memoryRecallTaskResult, setMemoryRecallTaskResult] = useState<TaskResult>(null);
 
   const resetAssessment = () => {
     setUserName('');
     setPictureTaskResult(null);
     setVerbalFluencyTaskResult(null);
+    setMemoryRecallTaskResult(null);
   }
 
   return (
@@ -55,6 +61,8 @@ export const AssessmentProvider = ({ children }: { children: ReactNode }) => {
         setPictureTaskResult,
         verbalFluencyTaskResult,
         setVerbalFluencyTaskResult,
+        memoryRecallTaskResult,
+        setMemoryRecallTaskResult,
         resetAssessment
       }}
     >

@@ -4,7 +4,7 @@ import { useContext, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Image as ImageIcon, List, ArrowRight } from 'lucide-react';
+import { Image as ImageIcon, List, ArrowRight, BrainCircuit } from 'lucide-react';
 import { AssessmentContext } from '@/contexts/assessment-context';
 import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
@@ -32,6 +32,12 @@ export default function TasksPage() {
       icon: List,
       link: '/tasks/verbal-fluency',
     },
+    {
+      name: 'Memory Recall',
+      description: 'Listen to a list of words and recall them.',
+      icon: BrainCircuit,
+      link: '/tasks/memory-recall',
+    },
   ];
 
   if (!userName) {
@@ -55,7 +61,7 @@ export default function TasksPage() {
                     Please complete the following tasks. Find a quiet place and follow the instructions for each task carefully.
                 </PageHeaderDescription>
             </PageHeader>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2 pt-4">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 pt-4">
                 {tasks.map((task) => (
                     <Card key={task.name} className="flex flex-col shadow-md hover:shadow-lg transition-shadow">
                         <CardHeader className="flex-row items-center gap-4">

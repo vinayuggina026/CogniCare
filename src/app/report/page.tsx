@@ -28,7 +28,7 @@ const RiskBadge = ({ level }: { level: 'Low' | 'Medium' | 'High' }) => {
 export default function ReportPage() {
   const [report, setReport] = useState<Report | null>(null);
   const [isPending, startTransition] = useTransition();
-  const { pictureTaskResult, verbalFluencyTaskResult, userName, resetAssessment } = useContext(AssessmentContext);
+  const { pictureTaskResult, verbalFluencyTaskResult, memoryRecallTaskResult, userName, resetAssessment } = useContext(AssessmentContext);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -39,7 +39,7 @@ export default function ReportPage() {
   }, [userName, router]);
 
   const handleGenerateReport = () => {
-    if (!pictureTaskResult || !verbalFluencyTaskResult) {
+    if (!pictureTaskResult || !verbalFluencyTaskResult || !memoryRecallTaskResult) {
       toast({
         variant: 'destructive',
         title: 'Incomplete Tasks',
@@ -53,6 +53,7 @@ export default function ReportPage() {
       const result = await generateFullReport({
         pictureAnalysis: pictureTaskResult.analysis,
         verbalFluencyAnalysis: verbalFluencyTaskResult.analysis,
+        memoryRecallAnalysis: memoryRecallTaskResult.analysis,
       });
 
       if (result.success && result.data) {
@@ -91,7 +92,7 @@ export default function ReportPage() {
                 <CardDescription>Click the button below to generate the AI-powered analysis of the completed tasks.</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button size="lg" onClick={handleGenerateReport} disabled={!pictureTaskResult || !verbalFluencyTaskResult}>
+                <Button size="lg" onClick={handleGenerateReport} disabled={!pictureTaskResult || !verbalFluencyTaskResult || !memoryRecallTaskResult}>
                   <Sparkles className="mr-2 h-5 w-5" />
                   Generate AI Report
                 </Button>
@@ -158,6 +159,22 @@ export default function ReportPage() {
                     <CardContent>
                       <p>{verbalFluencyTaskResult?.analysis.cognitiveDeclineIndicators}</p>
                       <p className="mt-2 font-semibold">Assessment: <Badge variant="outline">{verbalFluencyTaskResult?.analysis.assessment} Risk</Badge></p>
+                    </CardContent>
+                  </Card>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="item-3" className="border rounded-lg bg-card">
+                <AccordionTrigger className="p-4 font-headline text-lg">Memory Recall Task Analysis</AccordionTrigger>
+                <AccordionContent className="p-4 pt-0 space-y-4">
+                  <Card>
+                    <CardHeader><CardTitle className="text-base flex items-center gap-2"><FileText className="w-4 h-4"/>Transcription</CardTitle></CardHeader>
+                    <CardContent><p className="italic">"{memoryRecallTaskResult?.transcription}"</p></CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bot className="w-4 h-4"/>AI Cognitive Indicators</CardTitle></CardHeader>
+                    <CardContent>
+                      <p>{memoryRecallTaskResult?.analysis.cognitiveDeclineIndicators}</p>
+                      <p className="mt-2 font-semibold">Assessment: <Badge variant="outline">{memoryRecallTaskResult?.analysis.assessment} Risk</Badge></p>
                     </CardContent>
                   </Card>
                 </AccordionContent>

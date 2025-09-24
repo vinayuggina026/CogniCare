@@ -80,8 +80,8 @@ export default function VerbalFluencyPage() {
           )}
 
           <Button asChild size="lg" className="w-full max-w-md" disabled={!isComplete}>
-            <Link href="/report">
-              View Report <ArrowRight className="ml-2 h-5 w-5" />
+            <Link href="/tasks/memory-recall">
+              Next Task <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
         </div>
