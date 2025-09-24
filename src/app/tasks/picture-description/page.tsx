@@ -24,10 +24,14 @@ export default function PictureDescriptionPage() {
   const { toast } = useToast();
   const router = useRouter();
 
-  const pictureTaskImage = useMemo(() => {
+  const [pictureTaskImage, setPictureTaskImage] = useState<typeof localImages[0] | null>(null);
+
+  useEffect(() => {
+    // Select a random image only on the client-side to avoid hydration mismatches
     const randomIndex = Math.floor(Math.random() * localImages.length);
-    return localImages[randomIndex];
+    setPictureTaskImage(localImages[randomIndex]);
   }, []);
+
 
   useEffect(() => {
     if (!userName) {
@@ -69,22 +73,21 @@ export default function PictureDescriptionPage() {
           </PageHeaderDescription>
         </PageHeader>
 
-        <div className="grid gap-8 md:grid-cols-5">
-          <div className="md:col-span-3 rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted relative">
+        <div className="grid gap-8 md:grid-cols-2">
+          <div className="rounded-lg overflow-hidden border shadow-lg flex items-center justify-center bg-muted relative">
             {!pictureTaskImage ? (
-               <Skeleton className="w-full h-full" />
+               <Skeleton className="w-full h-full aspect-video" />
             ) : (
               <Image
                 src={pictureTaskImage.src}
                 alt={pictureTaskImage.description}
-                fill
-                className="object-cover"
+                className="object-cover w-full h-auto"
                 priority
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 50vw"
+                sizes="(max-width: 768px) 100vw, 50vw"
               />
             )}
           </div>
-          <div className="md:col-span-2 flex flex-col items-center justify-center gap-6">
+          <div className="flex flex-col items-center justify-center gap-6">
             {isTaskComplete ? (
               <Alert className="w-full max-w-md border-green-500 text-green-700 bg-green-50">
                 <CheckCircle className="h-4 w-4 !text-green-700" />
