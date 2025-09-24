@@ -13,16 +13,22 @@
       "imageHint": "park scene"
     },
     {
-      "id": "forest-animals",
-      "description": "A forest scene with several animals like a deer, a squirrel, and birds.",
-      "imageUrl": "https://images.unsplash.com/photo-1444464666168-49d633b86797?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      "imageHint": "forest animals"
+      "id": "living-room",
+      "description": "A detailed living room with a family interacting, with a cat on the sofa.",
+      "imageUrl": "https://images.unsplash.com/photo-1556742525-01b3c0cfef0c?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "family living"
     },
     {
-      "id": "cartoon-robots",
-      "description": "A colorful cartoon image of friendly robots playing in a futuristic city.",
-      "imageUrl": "https://images.unsplash.com/photo-1696253922880-a8313a53327d?q=80&w=1932&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      "imageHint": "cartoon robots"
+      "id": "beach-day",
+      "description": "A crowded beach scene with people swimming, playing, and relaxing under umbrellas.",
+      "imageUrl": "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "beach scene"
+    },
+    {
+      "id": "market-street",
+      "description": "A busy outdoor market with many stalls, vendors, and customers.",
+      "imageUrl": "https://images.unsplash.com/photo-1533900298318-6b8da08a523e?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "market street"
     }
   ]
 }
