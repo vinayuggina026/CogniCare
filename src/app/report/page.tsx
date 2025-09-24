@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useContext, useState, useTransition, useEffect } from 'react';
@@ -142,7 +143,7 @@ export default function ReportPage() {
                     <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bot className="w-4 h-4"/>AI Cognitive Indicators</CardTitle></CardHeader>
                     <CardContent>
                       <p>{pictureTaskResult?.analysis.cognitiveDeclineIndicators}</p>
-                      <p className="mt-2 font-semibold">Assessment: <Badge variant="outline">{pictureTaskResult?.analysis.assessment} Risk</Badge></p>
+                      <div className="mt-2 font-semibold">Assessment: <Badge variant="outline">{pictureTaskResult?.analysis.assessment} Risk</Badge></div>
                     </CardContent>
                   </Card>
                 </AccordionContent>
@@ -158,7 +159,7 @@ export default function ReportPage() {
                     <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bot className="w-4 h-4"/>AI Cognitive Indicators</CardTitle></CardHeader>
                     <CardContent>
                       <p>{verbalFluencyTaskResult?.analysis.cognitiveDeclineIndicators}</p>
-                      <p className="mt-2 font-semibold">Assessment: <Badge variant="outline">{verbalFluencyTaskResult?.analysis.assessment} Risk</Badge></p>
+                      <div className="mt-2 font-semibold">Assessment: <Badge variant="outline">{verbalFluencyTaskResult?.analysis.assessment} Risk</Badge></div>
                     </CardContent>
                   </Card>
                 </AccordionContent>
@@ -174,7 +175,7 @@ export default function ReportPage() {
                     <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bot className="w-4 h-4"/>AI Cognitive Indicators</CardTitle></CardHeader>
                     <CardContent>
                       <p>{memoryRecallTaskResult?.analysis.cognitiveDeclineIndicators}</p>
-                      <p className="mt-2 font-semibold">Assessment: <Badge variant="outline">{memoryRecallTaskResult?.analysis.assessment} Risk</Badge></p>
+                      <div className="mt-2 font-semibold">Assessment: <Badge variant="outline">{memoryRecallTaskResult?.analysis.assessment} Risk</Badge></div>
                     </CardContent>
                   </Card>
                 </AccordionContent>
