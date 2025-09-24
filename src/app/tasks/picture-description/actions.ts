@@ -46,7 +46,14 @@ export async function getTestImage() {
                 prompt: 'A detailed and complex scene with multiple characters and objects, suitable for a cognitive memory test. The style should be a clear, realistic illustration. For example, a family in a kitchen, a scene at a park, or children playing.'
             });
             if (result.imageUrl) {
-              return { success: true, data: result };
+              return { 
+                success: true, 
+                data: { 
+                    ...result,
+                    alt: 'AI generated image for cognitive test',
+                    imageHint: 'complex scene'
+                } 
+              };
             }
         } catch (error) {
             console.error(`Attempt ${i+1} to generate image failed:`, error);
@@ -61,7 +68,9 @@ export async function getTestImage() {
     return { 
         success: true, 
         data: { 
-            imageUrl: fallbackImage.imageUrl 
+            imageUrl: fallbackImage.imageUrl,
+            alt: fallbackImage.description,
+            imageHint: fallbackImage.imageHint
         } 
     };
 }

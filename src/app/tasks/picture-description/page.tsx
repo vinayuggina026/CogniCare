@@ -20,6 +20,8 @@ export default function PictureDescriptionPage() {
   const [isTranscriptionPending, startTranscriptionTransition] = useTransition();
   const [isImageLoading, startImageLoadingTransition] = useTransition();
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageAlt, setImageAlt] = useState<string>('');
+  const [imageHint, setImageHint] = useState<string | undefined>(undefined);
   const { setPictureTaskResult, userName, language } = useContext(AssessmentContext);
   const { toast } = useToast();
   const router = useRouter();
@@ -35,6 +37,8 @@ export default function PictureDescriptionPage() {
       const result = await getTestImage();
       if (result.success && result.data) {
         setImageUrl(result.data.imageUrl);
+        setImageAlt(result.data.alt || 'AI generated image for cognitive test');
+        setImageHint(result.data.imageHint);
       } else {
         toast({
           variant: 'destructive',
@@ -71,7 +75,7 @@ export default function PictureDescriptionPage() {
   };
 
   if (!userName) {
-    return <DashboardLayout><div className="p-8">Loading...</div></DashboardLayout>;
+    return <DashboardLayout><div className="p-8">Loading...</div ></DashboardLayout>;
   }
   
   const isPending = isTranscriptionPending || isImageLoading;
@@ -110,7 +114,8 @@ export default function PictureDescriptionPage() {
             {imageUrl ? (
               <Image
                 src={imageUrl}
-                alt="AI generated image for cognitive test"
+                alt={imageAlt}
+                data-ai-hint={imageHint}
                 width={800}
                 height={600}
                 className="object-cover w-full h-full"
