@@ -15,7 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
-import { localImages, type LocalImage } from '@/lib/local-images';
+import { localImages } from '@/lib/local-images';
 
 export default function PictureDescriptionPage() {
   const [isTaskComplete, setIsTaskComplete] = useState(false);
@@ -24,7 +24,6 @@ export default function PictureDescriptionPage() {
   const { toast } = useToast();
   const router = useRouter();
 
-  // Use useMemo to select a random image only once per component mount
   const pictureTaskImage = useMemo(() => {
     const randomIndex = Math.floor(Math.random() * localImages.length);
     return localImages[randomIndex];
@@ -70,8 +69,8 @@ export default function PictureDescriptionPage() {
           </PageHeaderDescription>
         </PageHeader>
 
-        <div className="grid gap-8">
-          <div className="rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted relative">
+        <div className="grid gap-8 md:grid-cols-5">
+          <div className="md:col-span-3 rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted relative">
             {!pictureTaskImage ? (
                <Skeleton className="w-full h-full" />
             ) : (
@@ -79,13 +78,13 @@ export default function PictureDescriptionPage() {
                 src={pictureTaskImage.src}
                 alt={pictureTaskImage.description}
                 fill
-                className="object-cover"
+                className="object-contain"
                 priority
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 50vw"
               />
             )}
           </div>
-          <div className="flex flex-col items-center justify-center gap-6">
+          <div className="md:col-span-2 flex flex-col items-center justify-center gap-6">
             {isTaskComplete ? (
               <Alert className="w-full max-w-md border-green-500 text-green-700 bg-green-50">
                 <CheckCircle className="h-4 w-4 !text-green-700" />
