@@ -4,25 +4,24 @@ import { useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
+import { ArrowRight, CheckCircle } from 'lucide-react';
 
-import { analyzeAndTranscribeSpeech } from './actions';
-import { AssessmentContext } from '@/contexts/assessment-context';
+import { analyzeAndTranscribeSpeech, getTestImage } from './actions';
+import { AssessmentContext, type PictureTaskImage } from '@/contexts/assessment-context';
 import AudioRecorder from '@/components/audio-recorder';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
-import { cn } from '@/lib/utils';
-import { getTestImage } from './actions';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PictureDescriptionPage() {
   const [isTaskComplete, setIsTaskComplete] = useState(false);
   const [isPending, startTransition] = useState(false);
-  const { setPictureTaskResult, userName, language, pictureTaskImage, setPictureTaskImage } = useContext(AssessmentContext);
-  const [isImageLoading, setIsImageLoading] = useState(true);
+  const { setPictureTaskResult, userName, language } = useContext(AssessmentContext);
+  const [image, setImage] = useState<PictureTaskImage | null>(null);
+  const [isLoadingImage, setIsLoadingImage] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -32,34 +31,25 @@ export default function PictureDescriptionPage() {
     }
   }, [userName, router]);
 
-  const loadImage = async () => {
-    setIsImageLoading(true);
-    const result = await getTestImage();
-    if (result.success && result.data) {
-      setPictureTaskImage({
-          imageUrl: result.data.imageUrl,
-          alt: result.data.alt,
-          imageHint: result.data.imageHint,
-      });
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Image Loading Failed',
-        description: 'Could not load a test image. Please try again.',
-      });
-    }
-    setIsImageLoading(false);
-  }
-
   useEffect(() => {
-    // Clear the previous image when the page is loaded and load a new one.
-    if (!pictureTaskImage) {
-      loadImage();
-    } else {
-      setIsImageLoading(false);
-    }
+    const loadImage = async () => {
+      setIsLoadingImage(true);
+      const result = await getTestImage();
+      if (result.success && result.data) {
+        setImage(result.data);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Image Loading Failed',
+          description: 'Could not load a test image. Please try again.',
+        });
+      }
+      setIsLoadingImage(false);
+    };
+
+    loadImage();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pictureTaskImage]);
+  }, []);
 
   const handleRecordingComplete = async (audioDataUri: string) => {
     startTransition(true);
@@ -80,14 +70,9 @@ export default function PictureDescriptionPage() {
     }
     startTransition(false);
   };
-  
-  const handleReloadImage = () => {
-    setPictureTaskImage(null);
-    loadImage();
-  };
 
   if (!userName) {
-    return <DashboardLayout><div className="p-8">Loading...</div ></DashboardLayout>;
+    return <DashboardLayout><div className="p-8">Loading...</div></DashboardLayout>;
   }
   
   return (
@@ -111,7 +96,7 @@ export default function PictureDescriptionPage() {
                 </AlertDescription>
               </Alert>
             ) : (
-              <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending || isImageLoading} />
+              <AudioRecorder onRecordingComplete={handleRecordingComplete} disabled={isPending || isLoadingImage} />
             )}
              <Button asChild size="lg" className="w-full max-w-md" disabled={!isTaskComplete}>
                 <Link href="/tasks/verbal-fluency">
@@ -121,14 +106,14 @@ export default function PictureDescriptionPage() {
           </div>
           
           <div className="rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted relative">
-            {isImageLoading ? (
+            {isLoadingImage ? (
               <Skeleton className="w-full h-full" />
             ) : (
-              pictureTaskImage && (
+              image && (
                 <Image
-                  src={pictureTaskImage.imageUrl}
-                  alt={pictureTaskImage.alt}
-                  data-ai-hint={pictureTaskImage.imageHint}
+                  src={image.imageUrl}
+                  alt={image.alt}
+                  data-ai-hint={image.imageHint}
                   width={800}
                   height={600}
                   className="object-cover w-full h-full"
@@ -136,10 +121,6 @@ export default function PictureDescriptionPage() {
                 />
               )
             )}
-             <Button variant="outline" size="icon" className="absolute top-2 right-2 bg-background/70" onClick={handleReloadImage} disabled={isPending || isImageLoading}>
-                <RefreshCw className={cn("h-4 w-4", (isPending || isImageLoading) && "animate-spin")} />
-                <span className="sr-only">Load New Image</span>
-             </Button>
           </div>
         </div>
       </div>
