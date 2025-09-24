@@ -70,10 +70,24 @@ export default function PictureDescriptionPage() {
           </PageHeaderDescription>
         </PageHeader>
 
-        <div className="grid gap-8 md:grid-cols-2">
+        <div className="grid gap-8">
+          <div className="rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted relative">
+            {!pictureTaskImage ? (
+               <Skeleton className="w-full h-full" />
+            ) : (
+              <Image
+                src={pictureTaskImage.src}
+                alt={pictureTaskImage.description}
+                fill
+                className="object-cover"
+                priority
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              />
+            )}
+          </div>
           <div className="flex flex-col items-center justify-center gap-6">
             {isTaskComplete ? (
-              <Alert className="border-green-500 text-green-700 bg-green-50">
+              <Alert className="w-full max-w-md border-green-500 text-green-700 bg-green-50">
                 <CheckCircle className="h-4 w-4 !text-green-700" />
                 <AlertTitle className="text-green-800">Task Completed!</AlertTitle>
                 <AlertDescription>
@@ -88,21 +102,6 @@ export default function PictureDescriptionPage() {
                   Next Task <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
-          </div>
-          
-          <div className="rounded-lg overflow-hidden border shadow-lg aspect-video flex items-center justify-center bg-muted relative">
-            {!pictureTaskImage ? (
-               <Skeleton className="w-full h-full" />
-            ) : (
-              <Image
-                src={pictureTaskImage.src}
-                alt={pictureTaskImage.description}
-                fill
-                className="object-cover"
-                priority
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              />
-            )}
           </div>
         </div>
       </div>
