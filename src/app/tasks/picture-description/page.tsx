@@ -33,7 +33,6 @@ export default function PictureDescriptionPage() {
   }, [userName, router]);
 
   useEffect(() => {
-    // Select a random image from the list when the component mounts.
     const randomIndex = Math.floor(Math.random() * PlaceHolderImages.length);
     setPictureTaskImage(PlaceHolderImages[randomIndex]);
   }, []);

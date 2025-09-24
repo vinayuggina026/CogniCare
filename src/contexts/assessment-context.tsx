@@ -8,12 +8,6 @@ export type TaskResult = {
   analysis: AnalyzeSpeechOutput;
 } | null;
 
-export interface PictureTaskImage {
-  imageUrl: string;
-  alt: string;
-  imageHint?: string;
-}
-
 interface AssessmentContextType {
   userName: string;
   setUserName: (name: string) => void;
@@ -25,8 +19,6 @@ interface AssessmentContextType {
   setVerbalFluencyTaskResult: (result: TaskResult) => void;
   memoryRecallTaskResult: TaskResult;
   setMemoryRecallTaskResult: (result: TaskResult) => void;
-  pictureTaskImage: PictureTaskImage | null;
-  setPictureTaskImage: (image: PictureTaskImage | null) => void;
   resetAssessment: () => void;
 }
 
@@ -41,8 +33,6 @@ export const AssessmentContext = createContext<AssessmentContextType>({
   setVerbalFluencyTaskResult: () => {},
   memoryRecallTaskResult: null,
   setMemoryRecallTaskResult: () => {},
-  pictureTaskImage: null,
-  setPictureTaskImage: () => {},
   resetAssessment: () => {},
 });
 
@@ -52,14 +42,12 @@ export const AssessmentProvider = ({ children }: { children: ReactNode }) => {
   const [pictureTaskResult, setPictureTaskResult] = useState<TaskResult>(null);
   const [verbalFluencyTaskResult, setVerbalFluencyTaskResult] = useState<TaskResult>(null);
   const [memoryRecallTaskResult, setMemoryRecallTaskResult] = useState<TaskResult>(null);
-  const [pictureTaskImage, setPictureTaskImage] = useState<PictureTaskImage | null>(null);
 
   const resetAssessment = () => {
     setUserName('');
     setPictureTaskResult(null);
     setVerbalFluencyTaskResult(null);
     setMemoryRecallTaskResult(null);
-    setPictureTaskImage(null);
   }
 
   return (
@@ -75,8 +63,6 @@ export const AssessmentProvider = ({ children }: { children: ReactNode }) => {
         setVerbalFluencyTaskResult,
         memoryRecallTaskResult,
         setMemoryRecallTaskResult,
-        pictureTaskImage,
-        setPictureTaskImage,
         resetAssessment
       }}
     >
