@@ -1,19 +1,19 @@
 {
   "placeholderImages": [
     {
-      "id": "cookie-jar",
+      "id": "park-picnic",
+      "description": "A detailed illustration of a park scene. A couple is having a picnic on a checkered blanket. In the background, children play in a fountain, people walk their dogs, and someone is flying a kite. A city skyline is visible in the distance.",
+      "imageUrl": "https://storage.googleapis.com/stabl-media/69796e62-817a-4228-981f-366d73515f48.jpeg",
+      "imageHint": "park picnic"
+    },
+    {
+      "id": "kitchen-scene",
       "description": "A detailed kitchen scene where two children are on stools, trying to get cookies from a jar on a high shelf. Their mother is washing dishes with her back turned, unaware. A plate has fallen and is on the floor.",
       "imageUrl": "https://images.unsplash.com/photo-1559620192-032c4bc4674e?q=80&w=1280&h=853&fit=crop",
       "imageHint": "kitchen children"
     },
     {
-      "id": "park-scene",
-      "description": "A vibrant park with people walking dogs, a couple having a picnic on a blanket, and children playing near a fountain on a sunny day.",
-      "imageUrl": "https://images.unsplash.com/photo-1563805090729-1e3c8038f870?q=80&w=1280&h=853&fit=crop",
-      "imageHint": "park scene"
-    },
-    {
-      "id": "living-room",
+      "id": "family-living-room",
       "description": "A cozy living room with a family interacting. A father is reading a book to his daughter on the sofa, while a son plays with toy blocks on the floor. A cat is sleeping on the arm of the chair.",
       "imageUrl": "https://images.unsplash.com/photo-1556742525-01b3c0cfef0c?q=80&w=1280&h=853&fit=crop",
       "imageHint": "family living"
