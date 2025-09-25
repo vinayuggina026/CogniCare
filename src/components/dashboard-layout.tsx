@@ -9,14 +9,16 @@ import {
   SidebarContent,
   SidebarMenu,
   SidebarMenuItem,
+  SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Home, ClipboardList, FileText } from 'lucide-react';
+import { Home, ClipboardList, FileText, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AppLogo } from './icons';
 import { ReactNode, useContext } from 'react';
 import { AssessmentContext } from '@/contexts/assessment-context';
 import { SidebarInset } from './ui/sidebar';
+import { Avatar, AvatarFallback } from './ui/avatar';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -62,7 +64,21 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <main className="min-h-screen">
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+          <SidebarTrigger className="sm:hidden" />
+          <div className="flex-1"></div>
+          {userName && (
+             <div className="flex items-center gap-2">
+                <Avatar className="h-8 w-8">
+                  <AvatarFallback className="bg-primary text-primary-foreground">
+                    {userName.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-sm font-medium">{userName}</span>
+              </div>
+          )}
+        </header>
+        <main className="min-h-[calc(100vh-3.5rem)] sm:min-h-screen">
           {children}
         </main>
       </SidebarInset>
