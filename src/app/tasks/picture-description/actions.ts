@@ -6,6 +6,7 @@ import { analyzeSpeechForCognitiveDecline } from '@/ai/flows/analyze-speech-for-
 interface ActionInput {
   audioDataUri: string;
   languageCode: string;
+  imageDescription: string;
 }
 
 export async function analyzeAndTranscribeSpeech(input: ActionInput) {
@@ -16,17 +17,19 @@ export async function analyzeAndTranscribeSpeech(input: ActionInput) {
     });
 
     if (!transcription) {
-      return { success: false, error: 'Transcription failed. The audio might be silent.' };
+      // If transcription is empty, we can still send it for analysis,
+      // as the updated prompt handles empty speech as a high-risk indicator.
     }
 
     const analysis = await analyzeSpeechForCognitiveDecline({
-      transcribedSpeech: transcription,
+      transcribedSpeech: transcription || '',
+      context: input.imageDescription,
     });
 
     return {
       success: true,
       data: {
-        transcription,
+        transcription: transcription || '(No speech detected)',
         analysis,
       },
     };

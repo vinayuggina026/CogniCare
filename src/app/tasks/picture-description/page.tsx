@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useState, useEffect, useMemo } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -40,8 +40,20 @@ export default function PictureDescriptionPage() {
   }, [userName, router]);
 
   const handleRecordingComplete = async (audioDataUri: string) => {
+    if (!pictureTaskImage) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No image was loaded for the task.',
+      });
+      return;
+    }
     setIsPending(true);
-    const result = await analyzeAndTranscribeSpeech({ audioDataUri, languageCode: language });
+    const result = await analyzeAndTranscribeSpeech({ 
+      audioDataUri, 
+      languageCode: language,
+      imageDescription: pictureTaskImage.description
+    });
     if (result.success && result.data) {
       setPictureTaskResult(result.data);
       setIsTaskComplete(true);
@@ -76,14 +88,15 @@ export default function PictureDescriptionPage() {
         <div className="grid gap-8 md:grid-cols-2">
           <div className="rounded-lg overflow-hidden border shadow-lg flex items-center justify-center bg-muted relative">
             {!pictureTaskImage ? (
-               <Skeleton className="w-full h-full aspect-video" />
+               <Skeleton className="w-full h-[400px]" />
             ) : (
               <Image
                 src={pictureTaskImage.src}
                 alt={pictureTaskImage.description}
                 className="object-cover w-full h-auto"
                 priority
-                sizes="(max-width: 768px) 100vw, 50vw"
+                width={pictureTaskImage.src.width}
+                height={pictureTaskImage.src.height}
               />
             )}
           </div>

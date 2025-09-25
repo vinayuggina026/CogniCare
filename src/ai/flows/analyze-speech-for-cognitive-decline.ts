@@ -15,6 +15,7 @@ const AnalyzeSpeechInputSchema = z.object({
   transcribedSpeech: z
     .string()
     .describe('The transcribed speech of the user.'),
+  context: z.string().describe('The context of what the user was asked to describe.')
 });
 export type AnalyzeSpeechInput = z.infer<typeof AnalyzeSpeechInputSchema>;
 
@@ -40,13 +41,21 @@ const prompt = ai.definePrompt({
   output: {schema: AnalyzeSpeechOutputSchema},
   prompt: `You are an AI expert in analyzing speech for indicators of cognitive decline.
 
-  Analyze the following transcribed speech for indicators of cognitive decline, such as hesitations, word-finding difficulties, grammatical errors, and semantic anomalies. Based on your analysis, provide an overall risk assessment of cognitive decline as Low, Medium, or High.
+  The user was shown an image and asked to describe it. The context of the image is:
+  "{{context}}"
+
+  Analyze the following transcribed speech. Evaluate it for:
+  1.  **Relevance:** Does the speech describe the image context? If the speech is blank, irrelevant, or extremely minimal, this is a strong indicator of cognitive issues.
+  2.  **Cognitive Indicators:** Look for hesitations, word-finding difficulties, grammatical errors, and semantic anomalies.
+
+  Based on your complete analysis, provide an overall risk assessment (Low, Medium, or High).
+  - If the speech is irrelevant or empty, the risk should be Medium or High.
+  - If the speech is relevant but shows other difficulties (hesitations, etc.), adjust the risk accordingly.
+  - If the speech is relevant, detailed, and fluent, the risk is likely Low.
 
   Transcribed Speech: {{{transcribedSpeech}}}
 
-  Format your response as follows:
-  Cognitive Decline Indicators: [summary of indicators]
-  Assessment: [Low, Medium, or High]`,
+  Format your response as a valid JSON object.`,
 });
 
 const analyzeSpeechFlow = ai.defineFlow(
