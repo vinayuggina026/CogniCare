@@ -142,7 +142,7 @@ export default function ReportPage() {
                   <Card>
                     <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bot className="w-4 h-4"/>AI Cognitive Indicators</CardTitle></CardHeader>
                     <CardContent>
-                      <p>{pictureTaskResult?.analysis.cognitiveDeclineIndicators}</p>
+                      <div>{pictureTaskResult?.analysis.cognitiveDeclineIndicators}</div>
                       <div className="mt-2 font-semibold">Assessment: <Badge variant="outline">{pictureTaskResult?.analysis.assessment} Risk</Badge></div>
                     </CardContent>
                   </Card>
@@ -158,7 +158,7 @@ export default function ReportPage() {
                   <Card>
                     <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bot className="w-4 h-4"/>AI Cognitive Indicators</CardTitle></CardHeader>
                     <CardContent>
-                      <p>{verbalFluencyTaskResult?.analysis.cognitiveDeclineIndicators}</p>
+                      <div>{verbalFluencyTaskResult?.analysis.cognitiveDeclineIndicators}</div>
                       <div className="mt-2 font-semibold">Assessment: <Badge variant="outline">{verbalFluencyTaskResult?.analysis.assessment} Risk</Badge></div>
                     </CardContent>
                   </Card>
@@ -174,7 +174,7 @@ export default function ReportPage() {
                   <Card>
                     <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bot className="w-4 h-4"/>AI Cognitive Indicators</CardTitle></CardHeader>
                     <CardContent>
-                      <p>{memoryRecallTaskResult?.analysis.cognitiveDeclineIndicators}</p>
+                      <div>{memoryRecallTaskResult?.analysis.cognitiveDeclineIndicators}</div>
                       <div className="mt-2 font-semibold">Assessment: <Badge variant="outline">{memoryRecallTaskResult?.analysis.assessment} Risk</Badge></div>
                     </CardContent>
                   </Card>

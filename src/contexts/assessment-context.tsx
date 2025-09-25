@@ -2,23 +2,31 @@
 
 import { createContext, useState, ReactNode } from 'react';
 import type { AnalyzeSpeechOutput } from '@/ai/flows/analyze-speech-for-cognitive-decline';
+import { AnalyzeMemoryRecallOutput } from '@/ai/flows/analyze-memory-recall';
 
-export type TaskResult = {
+export type PictureTaskResult = {
   transcription: string;
   analysis: AnalyzeSpeechOutput;
 } | null;
+
+export type VerbalFluencyTaskResult = {
+  transcription: string;
+  analysis: AnalyzeSpeechOutput;
+} | null;
+
+export type MemoryRecallTaskResult = AnalyzeMemoryRecallOutput | null;
 
 interface AssessmentContextType {
   userName: string;
   setUserName: (name: string) => void;
   language: string;
   setLanguage: (lang: string) => void;
-  pictureTaskResult: TaskResult;
-  setPictureTaskResult: (result: TaskResult) => void;
-  verbalFluencyTaskResult: TaskResult;
-  setVerbalFluencyTaskResult: (result: TaskResult) => void;
-  memoryRecallTaskResult: TaskResult;
-  setMemoryRecallTaskResult: (result: TaskResult) => void;
+  pictureTaskResult: PictureTaskResult;
+  setPictureTaskResult: (result: PictureTaskResult) => void;
+  verbalFluencyTaskResult: VerbalFluencyTaskResult;
+  setVerbalFluencyTaskResult: (result: VerbalFluencyTaskResult) => void;
+  memoryRecallTaskResult: MemoryRecallTaskResult;
+  setMemoryRecallTaskResult: (result: MemoryRecallTaskResult) => void;
   resetAssessment: () => void;
 }
 
@@ -39,9 +47,9 @@ export const AssessmentContext = createContext<AssessmentContextType>({
 export const AssessmentProvider = ({ children }: { children: ReactNode }) => {
   const [userName, setUserName] = useState('');
   const [language, setLanguage] = useState('en-US');
-  const [pictureTaskResult, setPictureTaskResult] = useState<TaskResult>(null);
-  const [verbalFluencyTaskResult, setVerbalFluencyTaskResult] = useState<TaskResult>(null);
-  const [memoryRecallTaskResult, setMemoryRecallTaskResult] = useState<TaskResult>(null);
+  const [pictureTaskResult, setPictureTaskResult] = useState<PictureTaskResult>(null);
+  const [verbalFluencyTaskResult, setVerbalFluencyTaskResult] = useState<VerbalFluencyTaskResult>(null);
+  const [memoryRecallTaskResult, setMemoryRecallTaskResult] = useState<MemoryRecallTaskResult>(null);
 
   const resetAssessment = () => {
     setUserName('');

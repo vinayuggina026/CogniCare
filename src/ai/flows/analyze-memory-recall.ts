@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { analyzeSpeechForCognitiveDecline, AnalyzeSpeechOutput } from './analyze-speech-for-cognitive-decline';
 import { transcribeUserSpeech } from './transcribe-user-speech';
 
 const AnalyzeMemoryRecallInputSchema = z.object({
@@ -20,12 +19,6 @@ const AnalyzeMemoryRecallInputSchema = z.object({
 });
 
 export type AnalyzeMemoryRecallInput = z.infer<typeof AnalyzeMemoryRecallInputSchema>;
-export type AnalyzeMemoryRecallOutput = AnalyzeSpeechOutput & { transcription: string };
-
-export async function analyzeMemoryRecall(input: AnalyzeMemoryRecallInput): Promise<AnalyzeMemoryRecallOutput> {
-  return analyzeMemoryRecallFlow(input);
-}
-
 
 const MemoryRecallAnalysisSchema = z.object({
   correctlyRecalled: z.array(z.string()).describe("Words from the original list that the user correctly recalled."),
@@ -37,7 +30,18 @@ const MemoryRecallAnalysisSchema = z.object({
       'A summary of indicators of cognitive decline found in the speech, focusing on memory performance.'
     ),
   assessment: z.enum(['Low', 'Medium', 'High']).describe('Overall risk assessment of cognitive decline based on the memory recall performance.'),
-})
+});
+
+export const AnalyzeMemoryRecallOutputSchema = z.object({
+  transcription: z.string(),
+  analysis: MemoryRecallAnalysisSchema,
+});
+
+export type AnalyzeMemoryRecallOutput = z.infer<typeof AnalyzeMemoryRecallOutputSchema>;
+
+export async function analyzeMemoryRecall(input: AnalyzeMemoryRecallInput): Promise<AnalyzeMemoryRecallOutput> {
+  return analyzeMemoryRecallFlow(input);
+}
 
 const prompt = ai.definePrompt({
   name: 'analyzeMemoryRecallPrompt',
@@ -66,7 +70,7 @@ const analyzeMemoryRecallFlow = ai.defineFlow(
   {
     name: 'analyzeMemoryRecallFlow',
     inputSchema: AnalyzeMemoryRecallInputSchema,
-    outputSchema: z.any(),
+    outputSchema: AnalyzeMemoryRecallOutputSchema,
   },
   async (input) => {
     const { transcription } = await transcribeUserSpeech({
