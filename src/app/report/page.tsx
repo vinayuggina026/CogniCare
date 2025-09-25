@@ -3,7 +3,7 @@
 
 import { useContext, useState, useTransition, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Brain, FileText, Bot, Sparkles, Printer, RefreshCw } from 'lucide-react';
+import { Brain, FileText, Bot, Sparkles, Printer, RefreshCw, MessageSquareQuote } from 'lucide-react';
 
 import { generateFullReport, type Report } from './actions';
 import { AssessmentContext } from '@/contexts/assessment-context';
@@ -16,6 +16,7 @@ import DashboardLayout from '@/components/dashboard-layout';
 import { PageHeader, PageHeaderDescription, PageHeaderHeading } from '@/components/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 
 const RiskBadge = ({ level }: { level: 'Low' | 'Medium' | 'High' }) => {
   const variants = {
@@ -126,8 +127,15 @@ export default function ReportPage() {
                   <RiskBadge level={report.riskLevel} />
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
                 <p className="text-lg">{report.rationale}</p>
+                 <Alert>
+                  <MessageSquareQuote className="h-4 w-4" />
+                  <AlertTitle className="font-headline">Suggestion</AlertTitle>
+                  <AlertDescription>
+                    {report.suggestion}
+                  </AlertDescription>
+                </Alert>
               </CardContent>
             </Card>
 
@@ -174,7 +182,23 @@ export default function ReportPage() {
                   <Card>
                     <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bot className="w-4 h-4"/>AI Cognitive Indicators</CardTitle></CardHeader>
                     <CardContent>
-                      <div>{memoryRecallTaskResult?.analysis.cognitiveDeclineIndicators}</div>
+                      <div className="space-y-2">
+                        <p>{memoryRecallTaskResult?.analysis.cognitiveDeclineIndicators}</p>
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <p className="font-semibold">Correctly Recalled:</p>
+                                <p>{memoryRecallTaskResult?.analysis.correctlyRecalled.join(', ') || 'None'}</p>
+                            </div>
+                            <div>
+                                <p className="font-semibold">Intrusions (Incorrect words):</p>
+                                <p>{memoryRecallTaskResult?.analysis.intrusions.join(', ') || 'None'}</p>
+                            </div>
+                             <div>
+                                <p className="font-semibold">Repetitions:</p>
+                                <p>{memoryRecallTaskResult?.analysis.repetitions.join(', ') || 'None'}</p>
+                            </div>
+                        </div>
+                      </div>
                       <div className="mt-2 font-semibold">Assessment: <Badge variant="outline">{memoryRecallTaskResult?.analysis.assessment} Risk</Badge></div>
                     </CardContent>
                   </Card>

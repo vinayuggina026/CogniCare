@@ -29,6 +29,7 @@ export type ClassifyDementiaRiskInput = z.infer<typeof ClassifyDementiaRiskInput
 const ClassifyDementiaRiskOutputSchema = z.object({
   riskLevel: z.enum(['Low', 'Medium', 'High']).describe('The classified dementia risk level.'),
   rationale: z.string().describe('The rationale for the risk level classification.'),
+  suggestion: z.string().describe('Actionable suggestions for next steps based on the risk level.'),
 });
 export type ClassifyDementiaRiskOutput = z.infer<typeof ClassifyDementiaRiskOutputSchema>;
 
@@ -44,7 +45,11 @@ const prompt = ai.definePrompt({
 
 Based on the AI analysis of the patient’s speech patterns, task performance, and any additional context, classify the patient’s dementia risk as Low, Medium, or High.
 
-Provide a rationale for your classification.
+Provide a rationale for your classification and an actionable suggestion for the user.
+
+- For Low risk: Suggest that current cognitive health appears good and recommend maintaining a healthy lifestyle.
+- For Medium risk: Suggest monitoring symptoms and retaking the assessment in 2-3 months. Advise consulting a doctor if symptoms worsen.
+- For High risk: Strongly recommend consulting a healthcare professional for a comprehensive evaluation.
 
 Speech Analysis: {{{speechAnalysis}}}
 Task Performance: {{{taskPerformance}}}
