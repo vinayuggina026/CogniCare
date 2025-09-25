@@ -21,6 +21,7 @@ export async function analyzeAndTranscribeSpeech(input: ActionInput) {
 
     const analysis = await analyzeSpeechForCognitiveDecline({
       transcribedSpeech: transcription,
+      context: "The user was asked to name as many animals as possible in one minute."
     });
 
     return {
