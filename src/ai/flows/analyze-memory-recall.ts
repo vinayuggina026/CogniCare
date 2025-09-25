@@ -32,7 +32,7 @@ const MemoryRecallAnalysisSchema = z.object({
   assessment: z.enum(['Low', 'Medium', 'High']).describe('Overall risk assessment of cognitive decline based on the memory recall performance.'),
 });
 
-export const AnalyzeMemoryRecallOutputSchema = z.object({
+const AnalyzeMemoryRecallOutputSchema = z.object({
   transcription: z.string(),
   analysis: MemoryRecallAnalysisSchema,
 });
@@ -89,7 +89,7 @@ const analyzeMemoryRecallFlow = ai.defineFlow(
 
     return {
         transcription,
-        analysis: output,
+        analysis: output!,
     };
   }
 );
