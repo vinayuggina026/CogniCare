@@ -1,6 +1,7 @@
 'use client';
 
-import { createContext, useState, ReactNode } from 'react';
+import { createContext, useState, ReactNode, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import type { AnalyzeSpeechOutput } from '@/ai/flows/analyze-speech-for-cognitive-decline';
 import { AnalyzeMemoryRecallOutput } from '@/ai/flows/analyze-memory-recall';
 
@@ -50,13 +51,15 @@ export const AssessmentProvider = ({ children }: { children: ReactNode }) => {
   const [pictureTaskResult, setPictureTaskResult] = useState<PictureTaskResult>(null);
   const [verbalFluencyTaskResult, setVerbalFluencyTaskResult] = useState<VerbalFluencyTaskResult>(null);
   const [memoryRecallTaskResult, setMemoryRecallTaskResult] = useState<MemoryRecallTaskResult>(null);
-
-  const resetAssessment = () => {
+  const router = useRouter();
+  
+  const resetAssessment = useCallback(() => {
     setUserName('');
     setPictureTaskResult(null);
     setVerbalFluencyTaskResult(null);
     setMemoryRecallTaskResult(null);
-  }
+    router.push('/');
+  }, [router]);
 
   return (
     <AssessmentContext.Provider

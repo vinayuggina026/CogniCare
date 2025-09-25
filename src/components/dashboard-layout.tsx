@@ -12,17 +12,18 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Home, ClipboardList, FileText, User } from 'lucide-react';
+import { Home, ClipboardList, FileText, User, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AppLogo } from './icons';
 import { ReactNode, useContext } from 'react';
 import { AssessmentContext } from '@/contexts/assessment-context';
 import { SidebarInset } from './ui/sidebar';
 import { Avatar, AvatarFallback } from './ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { userName } = useContext(AssessmentContext);
+  const { userName, resetAssessment } = useContext(AssessmentContext);
 
   const navItems = [
     { href: '/', label: 'Dashboard', icon: Home, disabled: false },
@@ -68,14 +69,36 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <SidebarTrigger className="sm:hidden" />
           <div className="flex-1"></div>
           {userName && (
-             <div className="flex items-center gap-2">
-                <Avatar className="h-8 w-8">
-                  <AvatarFallback className="bg-primary text-primary-foreground">
-                    {userName.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="text-sm font-medium">{userName}</span>
-              </div>
+             <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="relative h-8 w-auto flex items-center justify-start gap-2 px-2"
+                  >
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="bg-primary text-primary-foreground">
+                        {userName.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="text-sm font-medium hidden sm:block">{userName}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{userName}</p>
+                      <p className="text-xs leading-none text-muted-foreground">
+                        Participant
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => resetAssessment()}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
           )}
         </header>
         <main className="min-h-[calc(100vh-3.5rem)] sm:min-h-screen">
