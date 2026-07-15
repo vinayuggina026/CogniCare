@@ -9,8 +9,9 @@
  * - TranscribeUserSpeechOutput - The return type for the transcribeUserSpeech function.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai, aiLite} from '@/ai/genkit';
 import {z} from 'genkit';
+import {withModelFallback} from '@/ai/utils/fallback-model';
 
 const TranscribeUserSpeechInputSchema = z.object({
   audioDataUri: z
@@ -44,6 +45,19 @@ Audio: {{media url=audioDataUri}}
 Transcription:`,
 });
 
+const transcribeUserSpeechPromptLite = aiLite.definePrompt({
+  name: 'transcribeUserSpeechPromptLite',
+  input: {schema: TranscribeUserSpeechInputSchema},
+  output: {schema: TranscribeUserSpeechOutputSchema},
+  prompt: `Transcribe the following audio to text:
+
+Audio: {{media url=audioDataUri}}
+
+{% if languageCode %}Language Code: {{{languageCode}}}{% endif %}
+
+Transcription:`,
+});
+
 const transcribeUserSpeechFlow = ai.defineFlow(
   {
     name: 'transcribeUserSpeechFlow',
@@ -51,7 +65,11 @@ const transcribeUserSpeechFlow = ai.defineFlow(
     outputSchema: TranscribeUserSpeechOutputSchema,
   },
   async input => {
-    const {output} = await transcribeUserSpeechPrompt(input);
+    const {output} = await withModelFallback(
+      async () => transcribeUserSpeechPrompt(input),
+      async () => transcribeUserSpeechPromptLite(input),
+      'Speech transcription'
+    );
     return output!;
   }
 );

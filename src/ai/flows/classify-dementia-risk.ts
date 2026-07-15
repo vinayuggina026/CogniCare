@@ -9,8 +9,9 @@
  * - ClassifyDementiaRiskOutput - The return type for the classifyDementiaRisk function.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai, aiLite} from '@/ai/genkit';
 import {z} from 'genkit';
+import {withModelFallback} from '@/ai/utils/fallback-model';
 
 const ClassifyDementiaRiskInputSchema = z.object({
   speechAnalysis: z
@@ -58,6 +59,27 @@ Additional Context: {{{additionalContext}}}
 Classification:`,
 });
 
+const promptLite = aiLite.definePrompt({
+  name: 'classifyDementiaRiskPromptLite',
+  input: {schema: ClassifyDementiaRiskInputSchema},
+  output: {schema: ClassifyDementiaRiskOutputSchema},
+  prompt: `You are a medical expert specializing in dementia risk assessment.
+
+Based on the AI analysis of the patient's speech patterns, task performance, and any additional context, classify the patient's dementia risk as Low, Medium, or High.
+
+Provide a rationale for your classification and an actionable suggestion for the user.
+
+- For Low risk: Suggest that current cognitive health appears good and recommend maintaining a healthy lifestyle.
+- For Medium risk: Suggest monitoring symptoms and retaking the assessment in 2-3 months. Advise consulting a doctor if symptoms worsen.
+- For High risk: Strongly recommend consulting a healthcare professional for a comprehensive evaluation.
+
+Speech Analysis: {{{speechAnalysis}}}
+Task Performance: {{{taskPerformance}}}
+Additional Context: {{{additionalContext}}}
+
+Classification:`,
+});
+
 const classifyDementiaRiskFlow = ai.defineFlow(
   {
     name: 'classifyDementiaRiskFlow',
@@ -65,7 +87,11 @@ const classifyDementiaRiskFlow = ai.defineFlow(
     outputSchema: ClassifyDementiaRiskOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output} = await withModelFallback(
+      async () => prompt(input),
+      async () => promptLite(input),
+      'Dementia risk classification'
+    );
     return output!;
   }
 );
